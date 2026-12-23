@@ -47,7 +47,6 @@
             border-right: 1px solid rgba(255,255,255,0.04);
         }
 
-        /* Luzes ambientais de fundo */
         body::before {
             content: "";
             position: fixed; inset: 0; pointer-events: none; z-index: 0;
@@ -59,7 +58,6 @@
 
         .mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
 
-        /* HEADER PREMIUM */
         .header {
             position: sticky; top: 0; z-index: 50;
             background: rgba(4, 7, 17, 0.82);
@@ -98,7 +96,6 @@
         @keyframes pulseGlow { 0%,100% { opacity:1; transform:scale(1);} 50% { opacity:0.4; transform:scale(0.85);} }
         .badge-connected .badge-dot, .badge-running .badge-dot { animation: pulseGlow 1.5s infinite; }
 
-        /* CARDS PREMIUM */
         .card {
             position: relative; z-index: 1;
             background: var(--bg-card);
@@ -119,7 +116,6 @@
             color: var(--neon-cyan); display: flex; align-items: center; gap: 7px;
         }
 
-        /* MÉTRICAS */
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .metric {
             background: linear-gradient(160deg, rgba(15, 27, 52, 0.9), rgba(8, 14, 28, 0.95));
@@ -138,7 +134,6 @@
         .green-text { color: var(--neon-green); text-shadow: 0 0 10px rgba(0,230,118,0.3); }
         .red-text { color: var(--neon-red); text-shadow: 0 0 10px rgba(255,23,68,0.3); }
 
-        /* INPUTS PREMIUM */
         label { font-size: 11px; color: var(--text-secondary); display: block; margin-top: 10px; font-weight: 500; }
         input, select {
             width: 100%;
@@ -155,7 +150,6 @@
             box-shadow: 0 0 0 3px rgba(0,229,255,0.12);
         }
 
-        /* BOTÕES PREMIUM */
         .btn {
             border: none; border-radius: 12px; padding: 13px 16px;
             font-weight: 800; font-size: 12px; letter-spacing: 0.6px;
@@ -186,7 +180,6 @@
             color: #ff5252;
         }
 
-        /* GRÁFICO */
         .chart-container {
             height: 92px; background: rgba(3, 7, 16, 0.9);
             border: 1px solid rgba(148,163,184,0.12);
@@ -204,7 +197,6 @@
             border: 1px solid rgba(0,230,118,0.3); font-weight: 700;
         }
 
-        /* LINHAS DE STATUS */
         .status-row {
             display: flex; justify-content: space-between; align-items: center;
             padding: 8px 10px; border-radius: 9px;
@@ -214,7 +206,6 @@
         }
         .status-row .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--neon-green); box-shadow: 0 0 8px var(--neon-green); }
 
-        /* LISTA DE ATIVOS */
         .asset-row {
             background: linear-gradient(160deg, rgba(14, 24, 46, 0.85), rgba(8, 14, 28, 0.92));
             border: 1px solid rgba(148,163,184,0.12);
@@ -239,7 +230,6 @@
             box-shadow: 0 0 8px rgba(0,229,255,0.5);
         }
 
-        /* SWITCH */
         .switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider {
@@ -258,7 +248,6 @@
         }
         input:checked + .slider:before { transform: translateX(18px); }
 
-        /* LOGS */
         .log-box {
             max-height: 130px; overflow-y: auto; font-size: 11px;
             background: rgba(3, 6, 13, 0.95);
@@ -269,7 +258,6 @@
         .log-box::-webkit-scrollbar { width: 3px; }
         .log-box::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 2px; }
 
-        /* NAV INFERIOR PREMIUM */
         .tab-bar {
             position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
             max-width: 456px; width: calc(100% - 24px);
@@ -324,7 +312,7 @@
     <div id="connectPanel" class="card card-neon">
         <div class="flex-between" style="margin-bottom:6px;">
             <div class="card-title">🔗 CONEXÃO DERIV MT5</div>
-            <span style="font-size:9.5px; padding:3px 8px; border-radius:6px; background:rgba(255,68,79,0.15); color:#ff444f; border:1px solid rgba(255,68,79,0.35); font-weight:700;">DERIV DMT5</span>
+            <span style="font-size:9.5px; padding:3px 8px; border-radius:6px; background:rgba(255,68,79,0.15); color:#ff444f; border:1px solid rgba(255,68,79,0.35); font-weight:700;">MT5 REAL BRIDGE</span>
         </div>
         <label>Login da Conta (Deriv MT5 ID)</label>
         <input type="text" id="inpLogin" placeholder="Ex: 10482910">
@@ -343,7 +331,7 @@
                 <input type="checkbox" id="chkDemo" checked style="width:auto; margin:0; accent-color:#ff444f;">
                 Conta DERIV DEMO
             </label>
-            <button class="btn btn-cyan" id="btnConnect" style="padding:10px 20px; background: linear-gradient(135deg, #ff444f 0%, #d50000 100%);">CONECTAR DERIV</button>
+            <button class="btn btn-cyan" id="btnConnect" style="padding:10px 20px; background: linear-gradient(135deg, #ff444f 0%, #d50000 100%);">CONECTAR AO MT5</button>
         </div>
     </div>
 
@@ -373,7 +361,7 @@
         <!-- ANÁLISE AO VIVO -->
         <div class="card">
             <div class="flex-between">
-                <div class="card-title">📊 DERIV LIVE ANALYSIS</div>
+                <div class="card-title">📊 MT5 LIVE MARKET SYNC</div>
                 <span class="mono" style="font-size:10px; color:var(--text-secondary);" id="tickCounter">TICK #0</span>
             </div>
             <div class="chart-container">
@@ -387,16 +375,16 @@
                     <polygon id="sparkArea" fill="url(#chartGrad)" points=""/>
                     <polyline id="sparkline" fill="none" stroke="#ff444f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points=""/>
                 </svg>
-                <span class="chart-price-tag mono" id="livePriceTag">Volatility 75 642500.00</span>
+                <span class="chart-price-tag mono" id="livePriceTag">R_75 642500.00</span>
             </div>
 
             <div style="margin-top:12px;">
                 <div class="status-row"><span>🧠 Deriv Neural Volatility & Trend</span><span class="dot"></span></div>
-                <div class="status-row"><span>🎯 Smart SL/TP & Liquidity Protection</span><span class="dot"></span></div>
+                <div class="status-row"><span>🎯 Smart SL/TP & MT5 Terminal Sync</span><span class="dot"></span></div>
                 <div class="status-row"><span id="aiMonitorText">⚡ AI Scoring — 0 ativos ativos</span><span class="dot"></span></div>
             </div>
             <div style="text-align:center; font-size:10.5px; color:#ff444f; margin-top:10px; letter-spacing:0.4px;" class="mono">
-                DERIV DMT5 AI TRADER ACTIVE
+                DERIV DMT5 REAL TERMINAL SYNCED
             </div>
         </div>
 
@@ -415,21 +403,21 @@
         <!-- POSIÇÕES ABERTAS -->
         <div class="card">
             <div class="flex-between">
-                <div class="card-title" style="color:#fff;">📌 POSIÇÕES ABERTAS</div>
+                <div class="card-title" style="color:#fff;">📌 POSIÇÕES ABERTAS (MT5 REAL)</div>
                 <span class="mono" style="font-size:11px; color:var(--neon-cyan);"><span id="posCount">0</span>/<span id="maxPosDisplay">3</span></span>
             </div>
-            <div id="positionsList" style="margin-top:10px; font-size:12px; color:var(--text-muted);">Nenhuma operação em andamento.</div>
+            <div id="positionsList" style="margin-top:10px; font-size:12px; color:var(--text-muted);">A aguardar confirmação do MT5...</div>
         </div>
 
         <div class="card">
-            <button class="btn btn-outline-red" id="btnDisconnect" style="width:100%;">⏻ DESCONECTAR CONTA DERIV</button>
+            <button class="btn btn-outline-red" id="btnDisconnect" style="width:100%;">⏻ DESCONECTAR CONTA MT5</button>
         </div>
     </div>
 
     <!-- LOG -->
     <div class="card">
-        <div class="metric-label">Registo do Sistema</div>
-        <div class="log-box mono" id="logBox">A aguardar eventos...</div>
+        <div class="metric-label">Registo do Sistema (MT5 Bridge)</div>
+        <div class="log-box mono" id="logBox">A ligar ao servidor backend e MT5...</div>
     </div>
 </div>
 
@@ -476,7 +464,7 @@
             </div>
         </div>
         <p style="font-size:10.5px; color:var(--text-muted); margin-top:12px; line-height:1.4;">
-            * Deriv Synthetic Indices & Forex risk rules applied in real time.
+            * Deriv Synthetic Indices & Forex risk rules applied directly via MT5.
         </p>
     </div>
 </div>
@@ -484,7 +472,7 @@
 <!-- ABA HISTÓRICO -->
 <div id="tab-history" class="hidden">
     <div class="card">
-        <div class="card-title" style="color:#fff;">🕒 Histórico de Operações</div>
+        <div class="card-title" style="color:#fff;">🕒 Histórico de Operações (MT5)</div>
         <div id="historyList" style="margin-top:10px;"></div>
     </div>
 </div>
@@ -499,7 +487,6 @@
 
 <script>
 (function() {
-    // ================= ESTADO =================
     let account = { login: '', connected: false, isDemo: true, server: '', balance: 0, equity: 0, freeMargin: 0 };
     let botRunning = false;
     let dailyPnl = 0;
@@ -537,6 +524,64 @@
         }).join('');
     }
 
+    // Connect to WebSocket backend
+    function initWebSocket() {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+
+        ws.onopen = () => {
+            addLog('SUCCESS', 'Ligado ao servidor backend WebSocket.');
+        };
+
+        ws.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                if (data.type === 'INIT_STATE' || data.type === 'TICK_UPDATE') {
+                    const st = data.payload || data;
+                    if (st.account) {
+                        account = { ...account, ...st.account };
+                        if (account.connected) {
+                            $('connectPanel').classList.add('hidden');
+                            $('connectedPanel').classList.remove('hidden');
+                            $('statusBadge').className = 'badge badge-connected';
+                            $('statusBadge').innerHTML = '<span class="badge-dot"></span>MT5 CONNECTED';
+                            $('headerStatus').textContent = `#${account.login} (${account.isDemo?'DEMO':'REAL'})`;
+                            $('headerDot').style.background = '#00e676';
+                            updateAccountUI();
+                        }
+                    }
+                    if (st.assets) assets = st.assets;
+                    if (st.positions) positions = st.positions;
+                    if (st.dailyPnl !== undefined) dailyPnl = st.dailyPnl;
+                    if (st.botRunning !== undefined) {
+                        botRunning = st.botRunning;
+                        updateBotUI();
+                    }
+
+                    tickCount++;
+                    $('tickCounter').textContent = 'TICK #' + tickCount;
+                    renderPositions();
+                    updateAccountUI();
+                } else if (data.type === 'BOT_STATUS' || data.type === 'BOT_STOPPED') {
+                    botRunning = data.running || false;
+                    updateBotUI();
+                    if (data.reason) addLog('WARNING', `Robô parado pelo backend: ${data.reason}`);
+                }
+            } catch (e) {}
+        };
+
+        ws.onerror = () => {
+            addLog('WARNING', 'Erro na ligação WebSocket com o backend.');
+        };
+
+        ws.onclose = () => {
+            addLog('ERROR', 'Ligação WebSocket perdida. A tentar reconectar...');
+            setTimeout(initWebSocket, 3000);
+        };
+    }
+
+    initWebSocket();
+
     // NAVEGAÇÃO
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -549,43 +594,43 @@
         });
     });
 
-    // CONEXÃO
-    $('btnConnect').addEventListener('click', () => {
+    // CONEXÃO REAL
+    $('btnConnect').addEventListener('click', async () => {
         const login = $('inpLogin').value.trim();
         const pass = $('inpPass').value.trim();
         const server = $('inpServer').value;
         const isDemo = $('chkDemo').checked;
-        if (!login || !pass) { addLog('ERROR', 'Preencha login e palavra-passe da Deriv MT5.'); return; }
-        addLog('INFO', `A ligar à conta Deriv ${login} (${server})...`);
+        if (!login || !pass) { addLog('ERROR', 'Preencha login e palavra-passe.'); return; }
+        addLog('INFO', `A autenticar conta ${login} no MT5 (${server})...`);
 
         try {
-            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-            ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
-            ws.onopen = () => addLog('SUCCESS', 'Motor Deriv WebSocket ligado.');
-            ws.onerror = () => addLog('WARNING', 'Servidor WebSocket offline. A usar motor Deriv embutido.');
-        } catch(e) {}
-
-        setTimeout(() => {
-            account = {
-                login, connected: true, isDemo, server,
-                balance: isDemo ? 10000 : 15450.00,
-                equity: isDemo ? 10000 : 15450.00,
-                freeMargin: isDemo ? 10000 : 15450.00
-            };
-            $('connectPanel').classList.add('hidden');
-            $('connectedPanel').classList.remove('hidden');
-            $('statusBadge').className = 'badge badge-connected';
-            $('statusBadge').innerHTML = '<span class="badge-dot"></span>DERIV CONNECTED';
-            $('headerStatus').textContent = `#${login} (${isDemo?'DERIV DEMO':'DERIV REAL'})`;
-            $('headerDot').style.background = '#00e676';
-            updateAccountUI();
-            addLog('SUCCESS', `Ligado com sucesso à Deriv DMT5 #${login} (${server}).`);
-        }, 600);
+            const res = await fetch('/api/connect', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ login, password: pass, server, isDemo })
+            });
+            const data = await res.json();
+            if (data.success) {
+                account = { login, connected: true, isDemo, server, ...data.account };
+                $('connectPanel').classList.add('hidden');
+                $('connectedPanel').classList.remove('hidden');
+                $('statusBadge').className = 'badge badge-connected';
+                $('statusBadge').innerHTML = '<span class="badge-dot"></span>MT5 CONNECTED';
+                $('headerStatus').textContent = `#${login} (${isDemo?'DEMO':'REAL'})`;
+                $('headerDot').style.background = '#00e676';
+                updateAccountUI();
+                addLog('SUCCESS', `Autenticado com sucesso no MT5 #${login}.`);
+            } else {
+                addLog('ERROR', data.detail || 'Falha na autenticação MT5.');
+            }
+        } catch (e) {
+            addLog('ERROR', 'Erro de comunicação com o servidor backend.');
+        }
     });
 
-    $('btnDisconnect').addEventListener('click', () => {
+    $('btnDisconnect').addEventListener('click', async () => {
+        await fetch('/api/disconnect', { method: 'POST' });
         if (botRunning) { botRunning = false; updateBotUI(); }
-        if (ws) { ws.close(); ws = null; }
         account.connected = false;
         $('connectedPanel').classList.add('hidden');
         $('connectPanel').classList.remove('hidden');
@@ -593,27 +638,43 @@
         $('statusBadge').innerHTML = '<span class="badge-dot"></span>OFFLINE';
         $('headerStatus').textContent = 'Desconectado';
         $('headerDot').style.background = '#ff1744';
-        addLog('INFO', 'Conta Deriv desconectada.');
+        addLog('INFO', 'Conta desconectada do MT5.');
     });
 
     function updateAccountUI() {
-        $('accBalance').textContent = '$' + account.balance.toFixed(2);
-        $('accEquity').textContent = '$' + account.equity.toFixed(2);
-        $('accMargin').textContent = '$' + account.freeMargin.toFixed(2);
-        $('accPnl').textContent = (dailyPnl>=0?'+':'') + '$' + dailyPnl.toFixed(2);
+        $('accBalance').textContent = '$' + Number(account.balance || 0).toFixed(2);
+        $('accEquity').textContent = '$' + Number(account.equity || 0).toFixed(2);
+        $('accMargin').textContent = '$' + Number(account.freeMargin || 0).toFixed(2);
+        $('accPnl').textContent = (dailyPnl>=0?'+':'') + '$' + Number(dailyPnl || 0).toFixed(2);
         $('accPnl').className = 'metric-value mono ' + (dailyPnl>=0?'green-text':'red-text');
     }
 
     // BOT CONTROL
-    $('btnStart').addEventListener('click', () => {
-        if (!account.connected) { addLog('ERROR', 'Ligue à conta Deriv MT5 primeiro.'); return; }
-        if (!account.isDemo && !confirm('⚠️ Conta Deriv REAL. Confirmar início do robô?')) return;
-        botRunning = true; updateBotUI();
-        addLog('SUCCESS', 'DERIV BOT INICIADO. A negociar índices sintéticos e forex...');
+    $('btnStart').addEventListener('click', async () => {
+        if (!account.connected) { addLog('ERROR', 'Conecte ao MT5 primeiro.'); return; }
+        if (!account.isDemo && !confirm('⚠️ Conta REAL. Confirmar início do robô?')) return;
+        
+        const res = await fetch('/api/bot/toggle', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ running: true })
+        });
+        const data = await res.json();
+        botRunning = data.botRunning;
+        updateBotUI();
+        if (botRunning) addLog('SUCCESS', 'BOT INICIADO. A aguardar sinais reais do MT5...');
     });
-    $('btnStop').addEventListener('click', () => {
-        botRunning = false; updateBotUI();
-        addLog('WARNING', 'DERIV STOP BOT acionado. Novas entradas bloqueadas.');
+
+    $('btnStop').addEventListener('click', async () => {
+        const res = await fetch('/api/bot/toggle', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ running: false })
+        });
+        const data = await res.json();
+        botRunning = data.botRunning;
+        updateBotUI();
+        addLog('WARNING', 'STOP BOT acionado. Novas entradas bloqueadas.');
     });
 
     function updateBotUI() {
@@ -622,14 +683,19 @@
         $('botBadge').className = 'badge ' + (botRunning ? 'badge-running' : 'badge-stopped');
         $('botBadge').innerHTML = `<span class="badge-dot"></span>${botRunning?'RUNNING':'STOPPED'}`;
         $('statusBadge').className = 'badge ' + (botRunning ? 'badge-running' : 'badge-connected');
-        $('statusBadge').innerHTML = `<span class="badge-dot"></span>${botRunning?'DERIV RUNNING':'DERIV CONNECTED'}`;
+        $('statusBadge').innerHTML = `<span class="badge-dot"></span>${botRunning?'MT5 RUNNING':'MT5 CONNECTED'}`;
     }
 
     // CONFIG
     function bindConfig(id, key) {
-        $(id).addEventListener('change', e => {
+        $(id).addEventListener('change', async e => {
             config[key] = Number(e.target.value);
             $('maxPosDisplay').textContent = config.maxSimultaneousTrades;
+            await fetch('/api/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(config)
+            });
         });
     }
     bindConfig('cfgEntry','entryAmount');
@@ -658,8 +724,8 @@
                     </label>
                 </div>
                 <div class="mono" style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; font-size:10px; border-top:1px solid rgba(148,163,184,0.12); padding-top:8px;">
-                    <div><span style="color:var(--text-muted);">PREÇO</span><br><strong>${a.price.toFixed(a.price>100?2:4)}</strong></div>
-                    <div><span style="color:var(--text-muted);">RSI</span><br><strong style="color:var(--neon-cyan);">${a.rsi.toFixed(1)}</strong></div>
+                    <div><span style="color:var(--text-muted);">PREÇO</span><br><strong>${Number(a.price).toFixed(a.price>100?2:4)}</strong></div>
+                    <div><span style="color:var(--text-muted);">RSI</span><br><strong style="color:var(--neon-cyan);">${Number(a.rsi).toFixed(1)}</strong></div>
                     <div><span style="color:var(--text-muted);">TEND.</span><br><strong style="color:${a.trend==='BULLISH'?'var(--neon-green)':a.trend==='BEARISH'?'var(--neon-red)':'var(--text-secondary)'}">${a.trend}</strong></div>
                     <div>
                         <span style="color:var(--text-muted);">AI SCORE</span>
@@ -671,10 +737,17 @@
         `).join('');
 
         $('assetsList').querySelectorAll('input[type=checkbox]').forEach(chk => {
-            chk.addEventListener('change', e => {
-                const asset = assets.find(a => a.symbol === e.target.dataset.sym);
-                if (asset) asset.enabled = e.target.checked;
+            chk.addEventListener('change', async e => {
+                const sym = e.target.dataset.sym;
+                const enabled = e.target.checked;
+                const asset = assets.find(a => a.symbol === sym);
+                if (asset) asset.enabled = enabled;
                 renderAssets();
+                await fetch('/api/assets/toggle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ symbol: sym, enabled })
+                });
             });
         });
 
@@ -688,7 +761,7 @@
     function renderHistory() {
         const el = $('historyList');
         if (history.length === 0) {
-            el.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">Sem operações fechadas.</div>';
+            el.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">Sem operações fechadas no MT5.</div>';
             return;
         }
         el.innerHTML = history.map(h => `
@@ -698,81 +771,23 @@
                         <span style="font-size:11px; font-weight:800; color:${h.direction==='BUY'?'var(--neon-green)':'var(--neon-red)'};">${h.direction}</span>
                         <strong class="mono" style="margin-left:6px;">${h.symbol}</strong>
                         <span class="mono" style="font-size:10px; color:var(--text-muted);">#${h.ticket}</span>
-                        <div style="font-size:11px; color:var(--text-secondary);" class="mono">${h.entryPrice.toFixed(2)} → ${h.closePrice.toFixed(2)}</div>
+                        <div style="font-size:11px; color:var(--text-secondary);" class="mono">${Number(h.entryPrice).toFixed(2)} → ${Number(h.closePrice || h.currentPrice).toFixed(2)}</div>
                     </div>
                     <div style="text-align:right;">
-                        <strong class="mono ${h.pnl>=0?'green-text':'red-text'}">${h.pnl>=0?'+':''}$${h.pnl.toFixed(2)}</strong>
-                        <div style="font-size:10px; color:var(--text-muted);">FECHADA</div>
+                        <strong class="mono ${h.pnl>=0?'green-text':'red-text'}">${h.pnl>=0?'+':''}$${Number(h.pnl).toFixed(2)}</strong>
+                        <div style="font-size:10px; color:var(--text-muted);">MT5 FECHADA</div>
                     </div>
                 </div>
             </div>
         `).join('');
     }
 
-    // TICKS DE MERCADO
-    setInterval(() => {
-        tickCount++;
-        $('tickCounter').textContent = 'TICK #' + tickCount;
-        $('pingText').textContent = (10 + Math.floor(Math.random()*8)) + 'ms';
-
-        const val = 32 + Math.sin(tickCount * 0.4) * 14 + (Math.random() - 0.5) * 6;
-        sparkPoints.push(val);
-        if (sparkPoints.length > 32) sparkPoints.shift();
-        const pts = sparkPoints.map((v, i) => `${(i / 31) * 340},${80 - v}`).join(' ');
-        $('sparkline').setAttribute('points', pts);
-        $('sparkArea').setAttribute('points', `0,80 ${pts} 340,80`);
-
-        assets.forEach(asset => {
-            const vol = asset.category === 'Deriv Synthetics' ? 0.0012 : asset.category === 'Metals' ? 0.0006 : 0.0002;
-            const delta = (Math.random() - 0.48) * asset.price * vol;
-            asset.price = Math.max(0.0001, asset.price + delta);
-            asset.bid = asset.price - (asset.price * 0.00005);
-            asset.ask = asset.price + (asset.price * 0.00005);
-            asset.rsi = Math.min(95, Math.max(5, asset.rsi + (Math.random() - 0.5) * 1.5));
-            if (asset.price > asset.support + (asset.resistance - asset.support) * 0.6 && asset.rsi > 52) asset.trend = 'BULLISH';
-            else if (asset.price < asset.support + (asset.resistance - asset.support) * 0.4 && asset.rsi < 48) asset.trend = 'BEARISH';
-            else asset.trend = 'NEUTRAL';
-            asset.aiScore = Math.min(99, Math.max(20, Math.round((asset.trend==='BULLISH'?70:asset.trend==='BEARISH'?40:55) + (Math.random()-0.5)*20)));
-        });
-
-        const v75 = assets.find(a => a.symbol === 'Volatility 75 Index');
-        if (v75) $('livePriceTag').textContent = `Volatility 75 ${v75.price.toFixed(2)}`;
-
-        if (positions.length > 0) {
-            let pnlDeltaTotal = 0;
-            positions = positions.filter(pos => {
-                const asset = assets.find(a => a.symbol === pos.symbol);
-                if (!asset) return false;
-                const curr = pos.direction === 'BUY' ? asset.bid : asset.ask;
-                pos.currentPrice = curr;
-                const mult = pos.symbol.includes('Volatility') ? 0.1 : pos.symbol === 'XAUUSD' ? 100 : 100000;
-                const newPnl = (curr - pos.entryPrice) * (pos.direction === 'BUY' ? 1 : -1) * pos.volume * mult;
-                pnlDeltaTotal += (newPnl - pos.pnl);
-                pos.pnl = newPnl;
-                const hitSL = pos.direction === 'BUY' ? curr <= pos.sl : curr >= pos.sl;
-                const hitTP = pos.direction === 'BUY' ? curr >= pos.tp : curr <= pos.tp;
-                if (hitSL || hitTP) {
-                    addLog(hitTP?'SUCCESS':'WARNING', `#${pos.ticket} (${pos.symbol}) fechada por ${hitTP?'TAKE PROFIT':'STOP LOSS'} | PnL: $${newPnl.toFixed(2)}`);
-                    history.unshift({ ...pos, closePrice: curr, closeTime: new Date().toTimeString().split(' ')[0] });
-                    return false;
-                }
-                return true;
-            });
-            if (Math.abs(pnlDeltaTotal) > 0.001) {
-                dailyPnl += pnlDeltaTotal;
-                account.equity = account.balance + dailyPnl;
-            }
-            renderPositions();
-            updateAccountUI();
-        }
-    }, 1200);
-
     function renderPositions() {
         $('posCount').textContent = positions.length;
         $('maxPosDisplay').textContent = config.maxSimultaneousTrades;
         const el = $('positionsList');
         if (positions.length === 0) {
-            el.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">Nenhuma operação em andamento.</div>';
+            el.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">Nenhuma operação aberta no MT5.</div>';
             return;
         }
         el.innerHTML = positions.map(p => `
@@ -780,72 +795,34 @@
                 <div>
                     <span style="font-size:11px; font-weight:800; color:${p.direction==='BUY'?'var(--neon-green)':'var(--neon-red)'};">${p.direction}</span>
                     <strong class="mono" style="margin-left:6px;">${p.symbol}</strong>
-                    <div style="font-size:10px; color:var(--text-muted);" class="mono">SL: ${p.sl.toFixed(2)} | TP: ${p.tp.toFixed(2)}</div>
+                    <span class="mono" style="font-size:10px; color:var(--neon-cyan);">#${p.ticket}</span>
+                    <div style="font-size:10px; color:var(--text-muted);" class="mono">SL: ${Number(p.sl).toFixed(2)} | TP: ${Number(p.tp).toFixed(2)}</div>
                 </div>
                 <div style="text-align:right;">
-                    <strong class="mono ${p.pnl>=0?'green-text':'red-text'}">${p.pnl>=0?'+':''}$${p.pnl.toFixed(2)}</strong><br>
-                    <button class="btn" style="padding:3px 9px; font-size:10px; border:1px solid #475569; background:rgba(255,255,255,0.04); color:#cbd5e1; margin-top:3px;" onclick="window._closePos('${p.id}')">Fechar</button>
+                    <strong class="mono ${p.pnl>=0?'green-text':'red-text'}">${p.pnl>=0?'+':''}$${Number(p.pnl).toFixed(2)}</strong><br>
+                    <button class="btn" style="padding:3px 9px; font-size:10px; border:1px solid #475569; background:rgba(255,255,255,0.04); color:#cbd5e1; margin-top:3px;" onclick="window._closePos('${p.id}')">Fechar MT5</button>
                 </div>
             </div>
         `).join('');
     }
 
-    window._closePos = function(id) {
-        const pos = positions.find(p => p.id === id);
-        if (!pos) return;
-        positions = positions.filter(p => p.id !== id);
-        history.unshift({ ...pos, closePrice: pos.currentPrice, closeTime: new Date().toTimeString().split(' ')[0] });
-        dailyPnl += pos.pnl;
-        account.equity = account.balance + dailyPnl;
-        renderPositions();
-        updateAccountUI();
-        addLog('INFO', `#${pos.ticket} (${pos.symbol}) fechada manualmente. PnL: $${pos.pnl.toFixed(2)}`);
+    window._closePos = async function(id) {
+        const res = await fetch('/api/orders/close', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+        });
+        const data = await res.json();
+        if (data.success && data.positions) {
+            positions = data.positions;
+            renderPositions();
+            addLog('INFO', `Posição fechada no MT5.`);
+        }
     };
-
-    // MOTOR DE EXECUÇÃO
-    setInterval(() => {
-        if (!botRunning || !account.connected) return;
-        if (dailyPnl <= -config.dailyStopLoss) {
-            botRunning = false; updateBotUI();
-            addLog('ERROR', `STOP LOSS DIÁRIO ATINGIDO ($${dailyPnl.toFixed(2)}). Deriv Bot parado.`);
-            return;
-        }
-        if (dailyPnl >= config.profitTarget) {
-            botRunning = false; updateBotUI();
-            addLog('SUCCESS', `META DE LUCRO ATINGIDA ($${dailyPnl.toFixed(2)}). Deriv Bot pausado.`);
-            return;
-        }
-        if (positions.length >= config.maxSimultaneousTrades) return;
-
-        const active = assets.filter(a => a.enabled);
-        for (const asset of active) {
-            if (positions.some(p => p.symbol === asset.symbol)) continue;
-            const buySig = asset.trend === 'BULLISH' && asset.aiScore >= 75 && asset.rsi < 68;
-            const sellSig = asset.trend === 'BEARISH' && asset.aiScore >= 75 && asset.rsi > 32;
-            if (buySig || sellSig) {
-                const dir = buySig ? 'BUY' : 'SELL';
-                const entry = buySig ? asset.ask : asset.bid;
-                const pip = asset.symbol.includes('Volatility') ? 1.0 : 0.0001;
-                const sl = buySig ? entry - config.stopLossPips * pip : entry + config.stopLossPips * pip;
-                const tp = buySig ? entry + config.takeProfitPips * pip : entry - config.takeProfitPips * pip;
-                const ticket = Math.floor(1000000 + Math.random() * 9000000);
-                const pos = {
-                    id: 'p' + Date.now(), ticket, symbol: asset.symbol, direction: dir,
-                    entryPrice: entry, currentPrice: entry, volume: config.volume,
-                    sl, tp, pnl: 0, openTime: new Date().toTimeString().split(' ')[0]
-                };
-                if (ws && ws.readyState === 1) ws.send(JSON.stringify({ action:'OPEN_ORDER', payload: pos }));
-                positions.push(pos);
-                addLog('SUCCESS', `Deriv Ordem #${ticket}: ${dir} ${asset.symbol} @ ${entry.toFixed(2)}`);
-                renderPositions();
-                break;
-            }
-        }
-    }, 4000);
 
     renderAssets();
     renderPositions();
-    addLog('INFO', 'Plataforma Deriv MT5 Auto Trader inicializada.');
+    addLog('INFO', 'Painel MT5 Auto Trader inicializado. A aguardar conexão...');
 })();
 </script>
 </body>

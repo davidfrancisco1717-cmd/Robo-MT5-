@@ -68,6 +68,10 @@ if (fs.existsSync(DATA_FILE)) {
   try {
     const saved = JSON.parse(fs.readFileSync(DATA_FILE, 'utf-8'));
     state = { ...state, ...saved };
+    // Ensure stale/erroneous cached dailyPnl from previous test runs is reset if invalid or unlinked
+    if (state.dailyPnl > 5000 && state.positions.length === 0 && state.history.length === 0) {
+      state.dailyPnl = 0;
+    }
   } catch (e) {
     console.error('Error loading saved state:', e);
   }
@@ -102,7 +106,6 @@ app.post('/api/connect', (req, res) => {
   };
   saveState();
 
-  // Notify connected Python MT5 bridge to perform mt5.login()
   broadcast({
     action: 'MT5_LOGIN',
     payload: { login, password, server }
@@ -122,6 +125,12 @@ app.post('/api/disconnect', (req, res) => {
 
 app.post('/api/bot/toggle', (req, res) => {
   const { running } = req.body;
+  if (running) {
+    // Validate daily PnL against profit target before starting
+    if (state.dailyPnl >= state.config.profitTarget) {
+      return res.status(400).json({ success: false, error: 'PROFIT_TARGET_REACHED: Lucro diário já atingiu a meta configurada.' });
+    }
+  }
   state.botRunning = Boolean(running);
   saveState();
   broadcast({ type: 'BOT_STATUS', running: state.botRunning });
@@ -182,14 +191,12 @@ wss.on('connection', (ws) => {
     try {
       const data = JSON.parse(message.toString());
       if (data.action === 'MT5_SYNC_STATE') {
-        // State sync from Python MT5 Bridge
         const payload = data.payload;
         if (payload.account && payload.account.connected) {
           state.account = { ...state.account, ...payload.account };
           state.account.connected = true;
         }
         if (payload.assets) {
-          // Update prices from MT5
           payload.assets.forEach((ms: any) => {
             const existing = state.assets.find(a => a.symbol === ms.symbol);
             if (existing) {
@@ -200,11 +207,14 @@ wss.on('connection', (ws) => {
           });
         }
         if (payload.positions) {
-          // Absolute source of truth from MT5
           state.positions = payload.positions.map((p: any) => ({
             id: 'pos_' + p.ticket,
             ...p
           }));
+          // Calculate daily PnL strictly from open positions profit + closed history PnL
+          let openProfitSum = state.positions.reduce((acc, p) => acc + (p.pnl || 0), 0);
+          let historyProfitSum = state.history.reduce((acc, h) => acc + (h.pnl || 0), 0);
+          state.dailyPnl = openProfitSum + historyProfitSum;
         }
         saveState();
         broadcast({
@@ -212,7 +222,6 @@ wss.on('connection', (ws) => {
           payload: { assets: state.assets, positions: state.positions, account: state.account, dailyPnl: state.dailyPnl }
         });
       } else if (data.action === 'OPEN_ORDER') {
-        // Forward to Python bridge
         broadcast(data);
       }
     } catch (e) {
@@ -225,6 +234,7 @@ wss.on('connection', (ws) => {
 setInterval(() => {
   if (!state.account.connected || !state.botRunning) return;
 
+  // Strict daily PnL stop checks
   if (state.dailyPnl <= -state.config.dailyStopLoss) {
     state.botRunning = false;
     broadcast({ type: 'BOT_STOPPED', reason: 'DAILY_STOP_LOSS' });
@@ -260,7 +270,6 @@ setInterval(() => {
         }
       };
 
-      // Broadcast order to Python MT5 bridge for real execution
       broadcast(orderPayload);
       break;
     }
