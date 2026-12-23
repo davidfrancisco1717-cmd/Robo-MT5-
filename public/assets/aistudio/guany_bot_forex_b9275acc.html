@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#040711">
+    <title>MT5 Auto Trader — Institutional Neural Engine</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+        :root {
+            --bg-deep: #03060f;
+            --bg-card: rgba(10, 18, 36, 0.78);
+            --bg-card-solid: #0a1224;
+            --border-subtle: rgba(148, 163, 184, 0.14);
+            --border-neon: rgba(0, 229, 255, 0.35);
+            --neon-cyan: #00e5ff;
+            --neon-blue: #2979ff;
+            --neon-green: #00e676;
+            --neon-red: #ff1744;
+            --neon-amber: #ffb300;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #475569;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding-bottom: 88px;
+            position: relative;
+            overflow-x: hidden;
+            border-left: 1px solid rgba(255,255,255,0.04);
+            border-right: 1px solid rgba(255,255,255,0.04);
+        }
+
+        /* Luzes ambientais de fundo */
+        body::before {
+            content: "";
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background:
+                radial-gradient(circle at 15% 0%, rgba(0, 229, 255, 0.09), transparent 40%),
+                radial-gradient(circle at 85% 25%, rgba(41, 121, 255, 0.08), transparent 45%),
+                radial-gradient(circle at 50% 100%, rgba(0, 230, 118, 0.05), transparent 40%);
+        }
+
+        .mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+
+        /* HEADER PREMIUM */
+        .header {
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(4, 7, 17, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            padding: 14px 16px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: linear-gradient(135deg, #00e5ff 0%, #1d4ed8 100%);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 14px; color: #03060f;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.35), inset 0 1px 1px rgba(255,255,255,0.6);
+            letter-spacing: -0.5px;
+        }
+        .brand-title {
+            font-size: 14px; font-weight: 800; letter-spacing: 0.6px;
+            background: linear-gradient(90deg, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .brand-sub { font-size: 10.5px; color: var(--text-secondary); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+
+        .badge {
+            padding: 5px 11px; border-radius: 99px; font-size: 10px; font-weight: 800;
+            letter-spacing: 0.6px; border: 1px solid; display: inline-flex; align-items: center; gap: 6px;
+            transition: all 0.3s ease;
+        }
+        .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+        .badge-connected { background: rgba(0,230,118,0.1); color: var(--neon-green); border-color: rgba(0,230,118,0.35); }
+        .badge-stopped { background: rgba(255,179,0,0.1); color: var(--neon-amber); border-color: rgba(255,179,0,0.35); }
+        .badge-running { background: rgba(0,229,255,0.12); color: var(--neon-cyan); border-color: rgba(0,229,255,0.45); }
+        .badge-disconnected { background: rgba(255,23,68,0.1); color: var(--neon-red); border-color: rgba(255,23,68,0.35); }
+
+        @keyframes pulseGlow { 0%,100% { opacity:1; transform:scale(1);} 50% { opacity:0.4; transform:scale(0.85);} }
+        .badge-connected .badge-dot, .badge-running .badge-dot { animation: pulseGlow 1.5s infinite; }
+
+        /* CARDS PREMIUM */
+        .card {
+            position: relative; z-index: 1;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+        .card-neon {
+            border-color: rgba(0, 229, 255, 0.28);
+            box-shadow: 0 0 28px rgba(0,229,255,0.08), 0 12px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(0,229,255,0.15);
+        }
+        .card-title {
+            font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+            color: var(--neon-cyan); display: flex; align-items: center; gap: 7px;
+        }
+
+        /* MÉTRICAS */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .metric {
+            background: linear-gradient(160deg, rgba(15, 27, 52, 0.9), rgba(8, 14, 28, 0.95));
+            border: 1px solid rgba(148,163,184,0.12);
+            border-radius: var(--radius-md);
+            padding: 13px;
+            position: relative; overflow: hidden;
+        }
+        .metric::after {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,229,255,0.4), transparent);
+        }
+        .metric-label { font-size: 9.5px; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.7px; font-weight: 600; }
+        .metric-value { font-size: 18px; font-weight: 700; margin-top: 5px; letter-spacing: -0.3px; }
+        .neon-text { color: var(--neon-cyan); text-shadow: 0 0 12px rgba(0,229,255,0.45); }
+        .green-text { color: var(--neon-green); text-shadow: 0 0 10px rgba(0,230,118,0.3); }
+        .red-text { color: var(--neon-red); text-shadow: 0 0 10px rgba(255,23,68,0.3); }
+
+        /* INPUTS PREMIUM */
+        label { font-size: 11px; color: var(--text-secondary); display: block; margin-top: 10px; font-weight: 500; }
+        input, select {
+            width: 100%;
+            background: rgba(6, 11, 22, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 10px;
+            padding: 11px 13px;
+            color: #fff; font-size: 13px;
+            outline: none; margin-top: 5px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 0 3px rgba(0,229,255,0.12);
+        }
+
+        /* BOTÕES PREMIUM */
+        .btn {
+            border: none; border-radius: 12px; padding: 13px 16px;
+            font-weight: 800; font-size: 12px; letter-spacing: 0.6px;
+            cursor: pointer; transition: all 0.18s ease;
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+            position: relative; overflow: hidden;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(40%); }
+        .btn-green {
+            background: linear-gradient(135deg, #00c853 0%, #00e676 100%);
+            color: #02180c;
+            box-shadow: 0 4px 20px rgba(0,230,118,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+        .btn-red {
+            background: linear-gradient(135deg, #d50000 0%, #ff1744 100%);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(255,23,68,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+        }
+        .btn-cyan {
+            background: linear-gradient(135deg, #00b8d4 0%, #2979ff 100%);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(0,184,212,0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+        .btn-outline-red {
+            background: rgba(255,23,68,0.06);
+            border: 1px solid rgba(255,23,68,0.3);
+            color: #ff5252;
+        }
+
+        /* GRÁFICO */
+        .chart-container {
+            height: 92px; background: rgba(3, 7, 16, 0.9);
+            border: 1px solid rgba(148,163,184,0.12);
+            border-radius: var(--radius-md);
+            margin-top: 12px; position: relative; overflow: hidden;
+            background-image:
+                linear-gradient(rgba(148,163,184,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148,163,184,0.06) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .chart-price-tag {
+            position: absolute; top: 8px; right: 10px;
+            font-size: 10px; padding: 2px 7px; border-radius: 6px;
+            background: rgba(0,230,118,0.15); color: var(--neon-green);
+            border: 1px solid rgba(0,230,118,0.3); font-weight: 700;
+        }
+
+        /* LINHAS DE STATUS */
+        .status-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 10px; border-radius: 9px;
+            background: rgba(15, 25, 45, 0.55);
+            border: 1px solid rgba(148,163,184,0.08);
+            font-size: 11.5px; color: #cbd5e1; margin-top: 6px;
+        }
+        .status-row .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--neon-green); box-shadow: 0 0 8px var(--neon-green); }
+
+        /* LISTA DE ATIVOS */
+        .asset-row {
+            background: linear-gradient(160deg, rgba(14, 24, 46, 0.85), rgba(8, 14, 28, 0.92));
+            border: 1px solid rgba(148,163,184,0.12);
+            border-radius: var(--radius-md);
+            padding: 13px; margin-top: 10px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .asset-row.enabled {
+            border-color: rgba(0,229,255,0.4);
+            box-shadow: 0 0 18px rgba(0,229,255,0.07);
+        }
+        .badge-cat {
+            font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+            background: rgba(148,163,184,0.14); color: #cbd5e1; margin-left: 6px;
+        }
+        .progress-bar {
+            height: 4px; background: rgba(148,163,184,0.15); border-radius: 4px; overflow: hidden; margin-top: 4px;
+        }
+        .progress-fill {
+            height: 100%; border-radius: 4px;
+            background: linear-gradient(90deg, #00e5ff, #00e676);
+            box-shadow: 0 0 8px rgba(0,229,255,0.5);
+        }
+
+        /* SWITCH */
+        .switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; inset: 0; background: #1e293b;
+            border-radius: 24px; cursor: pointer; transition: 0.25s;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .slider:before {
+            content: ""; position: absolute; width: 18px; height: 18px;
+            left: 2px; bottom: 2px; background: #fff; border-radius: 50%;
+            transition: 0.25s;
+        }
+        input:checked + .slider {
+            background: linear-gradient(135deg, #00b8d4, #00e5ff);
+            box-shadow: 0 0 12px rgba(0,229,255,0.4);
+        }
+        input:checked + .slider:before { transform: translateX(18px); }
+
+        /* LOGS */
+        .log-box {
+            max-height: 130px; overflow-y: auto; font-size: 11px;
+            background: rgba(3, 6, 13, 0.95);
+            border: 1px solid rgba(148,163,184,0.12);
+            border-radius: 10px; padding: 10px; margin-top: 8px;
+            line-height: 1.5;
+        }
+        .log-box::-webkit-scrollbar { width: 3px; }
+        .log-box::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 2px; }
+
+        /* NAV INFERIOR PREMIUM */
+        .tab-bar {
+            position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+            max-width: 456px; width: calc(100% - 24px);
+            background: rgba(8, 14, 28, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 20px;
+            display: flex; justify-content: space-around; padding: 8px 6px; z-index: 60;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.06);
+        }
+        .tab-btn {
+            background: none; border: none; color: var(--text-muted);
+            font-size: 10px; font-weight: 700; display: flex; flex-direction: column;
+            align-items: center; gap: 4px; padding: 6px 14px; border-radius: 12px;
+            cursor: pointer; transition: all 0.2s ease;
+        }
+        .tab-btn.active {
+            color: var(--neon-cyan);
+            background: rgba(0,229,255,0.1);
+            box-shadow: inset 0 0 12px rgba(0,229,255,0.12);
+        }
+        .tab-icon { font-size: 15px; }
+
+        .hidden { display: none !important; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <div style="display:flex; align-items:center; gap:11px;">
+        <div class="logo">M5</div>
+        <div>
+            <div class="brand-title">MT5 AUTO TRADER</div>
+            <div class="brand-sub">
+                <span id="headerDot" style="width:6px;height:6px;border-radius:50%;background:#ff1744;display:inline-block;"></span>
+                <span id="headerStatus">Desconectado</span>
+                <span style="color:#334155;">•</span>
+                <span id="pingText" class="mono" style="color:#00e5ff;">12ms</span>
+            </div>
+        </div>
+    </div>
+    <div id="statusBadge" class="badge badge-disconnected"><span class="badge-dot"></span>OFFLINE</div>
+</header>
+
+<!-- ABA DASHBOARD -->
+<div id="tab-dashboard">
+
+    <!-- PAINEL DE CONEXÃO -->
+    <div id="connectPanel" class="card card-neon">
+        <div class="flex-between" style="margin-bottom:6px;">
+            <div class="card-title">🔗 CONEXÃO MT5</div>
+            <span style="font-size:9.5px; padding:3px 8px; border-radius:6px; background:rgba(255,179,0,0.12); color:var(--neon-amber); border:1px solid rgba(255,179,0,0.3); font-weight:700;">DEMO SEGURO</span>
+        </div>
+        <label>Login da Conta</label>
+        <input type="text" id="inpLogin" placeholder="Ex: 56197382">
+        <label>Palavra-passe</label>
+        <input type="password" id="inpPass" placeholder="••••••••">
+        <label>Servidor da Corretora</label>
+        <select id="inpServer">
+            <option value="Exness-MT5Demo">Exness-MT5Demo</option>
+            <option value="Exness-MT5Real9">Exness-MT5Real9</option>
+            <option value="ICMarkets-Demo">ICMarkets-Demo</option>
+            <option value="MetaQuotes-Demo">MetaQuotes-Demo</option>
+        </select>
+        <div class="flex-between" style="margin-top:14px;">
+            <label style="display:flex; align-items:center; gap:7px; margin:0; font-size:12px; color:#e2e8f0; cursor:pointer;">
+                <input type="checkbox" id="chkDemo" checked style="width:auto; margin:0; accent-color:#00e5ff;">
+                Conta DEMO (Seguro)
+            </label>
+            <button class="btn btn-cyan" id="btnConnect" style="padding:10px 20px;">CONECTAR</button>
+        </div>
+    </div>
+
+    <!-- PAINEL CONECTADO -->
+    <div id="connectedPanel" class="hidden">
+        <div class="card">
+            <div class="grid-2">
+                <div class="metric">
+                    <div class="metric-label">Saldo (Balance)</div>
+                    <div class="metric-value neon-text mono" id="accBalance">$0.00</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Património (Equity)</div>
+                    <div class="metric-value mono" id="accEquity">$0.00</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Margem Livre</div>
+                    <div class="metric-value mono" id="accMargin">$0.00</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">PnL Diário</div>
+                    <div class="metric-value mono" id="accPnl">$0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANÁLISE AO VIVO -->
+        <div class="card">
+            <div class="flex-between">
+                <div class="card-title">📊 LIVE ANALYSIS</div>
+                <span class="mono" style="font-size:10px; color:var(--text-secondary);" id="tickCounter">TICK #0</span>
+            </div>
+            <div class="chart-container">
+                <svg viewBox="0 0 340 80" preserveAspectRatio="none" style="width:100%; height:100%; display:block;">
+                    <defs>
+                        <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.35"/>
+                            <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <polygon id="sparkArea" fill="url(#chartGrad)" points=""/>
+                    <polyline id="sparkline" fill="none" stroke="#00e5ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points=""/>
+                </svg>
+                <span class="chart-price-tag mono" id="livePriceTag">XAUUSD 2035.50</span>
+            </div>
+
+            <div style="margin-top:12px;">
+                <div class="status-row"><span>🧠 Estrutura de mercado e tendência</span><span class="dot"></span></div>
+                <div class="status-row"><span>🎯 Calibração de Stop Loss e liquidez</span><span class="dot"></span></div>
+                <div class="status-row"><span id="aiMonitorText">⚡ AI Scoring — 0 ativos ativos</span><span class="dot"></span></div>
+            </div>
+            <div style="text-align:center; font-size:10.5px; color:var(--neon-cyan); margin-top:10px; letter-spacing:0.4px;" class="mono">
+                ELITE BOT MONITORING LIVE ACCOUNT
+            </div>
+        </div>
+
+        <!-- CONTROLO DO BOT -->
+        <div class="card card-neon">
+            <div class="flex-between" style="margin-bottom:12px;">
+                <div class="card-title" style="color:#fff;">🤖 BOT CONTROL</div>
+                <span id="botBadge" class="badge badge-stopped"><span class="badge-dot"></span>STOPPED</span>
+            </div>
+            <div class="grid-2">
+                <button class="btn btn-green" id="btnStart">▶ START BOT</button>
+                <button class="btn btn-red" id="btnStop" disabled>■ STOP BOT</button>
+            </div>
+        </div>
+
+        <!-- POSIÇÕES ABERTAS -->
+        <div class="card">
+            <div class="flex-between">
+                <div class="card-title" style="color:#fff;">📌 POSIÇÕES ABERTAS</div>
+                <span class="mono" style="font-size:11px; color:var(--neon-cyan);"><span id="posCount">0</span>/<span id="maxPosDisplay">3</span></span>
+            </div>
+            <div id="positionsList" style="margin-top:10px; font-size:12px; color:var(--text-muted);">Nenhuma operação em andamento.</div>
+        </div>
+
+        <div class="card">
+            <button class="btn btn-outline-red" id="btnDisconnect" style="width:100%;">⏻ DESCONECTAR CONTA MT5</button>
+        </div>
+    </div>
+
+    <!-- LOG -->
+    <div class="card">
+        <div class="metric-label">Registo do Sistema</div>
+        <div class="log-box mono" id="logBox">A aguardar eventos...</div>
+    </div>
+</div>
+
+<!-- ABA ATIVOS -->
+<div id="tab-assets" class="hidden">
+    <div class="card">
+        <div class="flex-between" style="margin-bottom:8px;">
+            <div class="card-title" style="color:#fff;">Seleção de Ativos</div>
+            <span style="font-size:11px; color:var(--neon-cyan); font-weight:700;" id="activeAssetsCount">0 ativos</span>
+        </div>
+        <input type="text" id="searchAsset" placeholder="Pesquisar ativo (XAUUSD, EURUSD...)">
+        <div id="assetsList"></div>
+    </div>
+</div>
+
+<!-- ABA CONFIG -->
+<div id="tab-config" class="hidden">
+    <div class="card card-neon">
+        <div class="card-title">⚙️ CONFIGURAÇÃO DE RISCO</div>
+        <label>Valor de Entrada ($)</label>
+        <input type="number" id="cfgEntry" value="50">
+        <label>Meta de Lucro Diário ($)</label>
+        <input type="number" id="cfgTarget" value="500">
+        <label>Stop Loss Diário ($)</label>
+        <input type="number" id="cfgDailySL" value="150">
+        <div class="grid-2" style="margin-top:4px;">
+            <div>
+                <label>Volume (Lotes)</label>
+                <input type="number" step="0.01" id="cfgVolume" value="0.10">
+            </div>
+            <div>
+                <label>Máx. Operações</label>
+                <input type="number" id="cfgMaxPos" value="3">
+            </div>
+        </div>
+        <div class="grid-2">
+            <div>
+                <label>Stop Loss (Pips)</label>
+                <input type="number" id="cfgSLPips" value="350">
+            </div>
+            <div>
+                <label>Take Profit (Pips)</label>
+                <input type="number" id="cfgTPPips" value="700">
+            </div>
+        </div>
+        <p style="font-size:10.5px; color:var(--text-muted); margin-top:12px; line-height:1.4;">
+            * As regras de risco são aplicadas em tempo real. Ordens duplicadas no mesmo ativo são automaticamente bloqueadas.
+        </p>
+    </div>
+</div>
+
+<!-- ABA HISTÓRICO -->
+<div id="tab-history" class="hidden">
+    <div class="card">
+        <div class="card-title" style="color:#fff;">🕒 Histórico de Operações</div>
+        <div id="historyList" style="margin-top:10px;"></div>
+    </div>
+</div>
+
+<!-- NAV INFERIOR -->
+<nav class="tab-bar">
+    <button class="tab-btn active" data-tab="dashboard"><span class="tab-icon">📊</span><span>Painel</span></button>
+    <button class="tab-btn" data-tab="assets"><span class="tab-icon">📈</span><span>Ativos</span></button>
+    <button class="tab-btn" data-tab="config"><span class="tab-icon">⚙️</span><span>Config</span></button>
+    <button class="tab-btn" data-tab="history"><span class="tab-icon">🕒</span><span>Histórico</span></button>
+</nav>
+
+<script>
+(function() {
+    // ================= ESTADO =================
+    let account = { login: '', connected: false, isDemo: true, server: '', balance: 0, equity: 0, freeMargin: 0 };
+    let botRunning = false;
+    let dailyPnl = 0;
+    let tickCount = 0;
+    let ws = null;
+
+    let config = {
+        entryAmount: 50, profitTarget: 500, dailyStopLoss: 150,
+        volume: 0.10, stopLossPips: 350, takeProfitPips: 700, maxSimultaneousTrades: 3
+    };
+
+    let assets = [
+        { symbol:'XAUUSD', desc:'Ouro / Dólar Americano', category:'Metals', price:2035.50, bid:2035.40, ask:2035.60, enabled:true, trend:'BULLISH', rsi:62.4, support:2022, resistance:2048, liquidity:'HIGH', aiScore:87 },
+        { symbol:'EURUSD', desc:'Euro / Dólar Americano', category:'Forex', price:1.0842, bid:1.0841, ask:1.0843, enabled:true, trend:'NEUTRAL', rsi:48.1, support:1.078, resistance:1.091, liquidity:'HIGH', aiScore:54 },
+        { symbol:'GBPUSD', desc:'Libra / Dólar Americano', category:'Forex', price:1.2675, bid:1.2674, ask:1.2676, enabled:false, trend:'BULLISH', rsi:56.8, support:1.258, resistance:1.274, liquidity:'HIGH', aiScore:71 },
+        { symbol:'USDJPY', desc:'Dólar / Iene Japonês', category:'Forex', price:150.42, bid:150.41, ask:150.43, enabled:true, trend:'BEARISH', rsi:39.2, support:149.8, resistance:151.2, liquidity:'HIGH', aiScore:68 },
+        { symbol:'BTCUSD', desc:'Bitcoin / Dólar', category:'Crypto', price:64250, bid:64240, ask:64260, enabled:false, trend:'BULLISH', rsi:71, support:62500, resistance:65500, liquidity:'HIGH', aiScore:82 }
+    ];
+
+    let positions = [];
+    let history = [];
+    let logs = [];
+    let sparkPoints = [];
+
+    const $ = id => document.getElementById(id);
+
+    function addLog(type, msg) {
+        const t = new Date().toTimeString().split(' ')[0];
+        logs.unshift({ time: t, type, msg });
+        logs = logs.slice(0, 40);
+        $('logBox').innerHTML = logs.map(l => {
+            const color = l.type==='ERROR'?'var(--neon-red)':l.type==='SUCCESS'?'var(--neon-green)':l.type==='WARNING'?'var(--neon-amber)':'var(--neon-cyan)';
+            return `<div style="color:${color}">[${l.time}] ${l.msg}</div>`;
+        }).join('');
+    }
+
+    // NAVEGAÇÃO
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const tab = btn.dataset.tab;
+            ['dashboard','assets','config','history'].forEach(t => $('tab-'+t).classList.toggle('hidden', t !== tab));
+            if (tab === 'assets') renderAssets();
+            if (tab === 'history') renderHistory();
+        });
+    });
+
+    // CONEXÃO
+    $('btnConnect').addEventListener('click', () => {
+        const login = $('inpLogin').value.trim();
+        const pass = $('inpPass').value.trim();
+        const server = $('inpServer').value;
+        const isDemo = $('chkDemo').checked;
+        if (!login || !pass) { addLog('ERROR', 'Preencha login e palavra-passe.'); return; }
+        addLog('INFO', `A conectar à conta ${login} (${server})...`);
+
+        try {
+            ws = new WebSocket('ws://localhost:8000/ws');
+            ws.onopen = () => addLog('SUCCESS', 'Motor Python ligado via WebSocket.');
+            ws.onerror = () => addLog('WARNING', 'Servidor Python offline. A usar motor embutido em tempo real.');
+        } catch(e) {}
+
+        setTimeout(() => {
+            account = {
+                login, connected: true, isDemo, server,
+                balance: isDemo ? 10000 : 24459.99,
+                equity: isDemo ? 10000 : 24459.99,
+                freeMargin: isDemo ? 10000 : 24459.99
+            };
+            $('connectPanel').classList.add('hidden');
+            $('connectedPanel').classList.remove('hidden');
+            $('statusBadge').className = 'badge badge-connected';
+            $('statusBadge').innerHTML = '<span class="badge-dot"></span>CONNECTED';
+            $('headerStatus').textContent = `#${login} (${isDemo?'DEMO':'REAL'})`;
+            $('headerDot').style.background = '#00e676';
+            updateAccountUI();
+            addLog('SUCCESS', `Conectado com sucesso à conta ${isDemo?'DEMO':'REAL'} #${login}.`);
+        }, 600);
+    });
+
+    $('btnDisconnect').addEventListener('click', () => {
+        if (botRunning) { botRunning = false; updateBotUI(); }
+        if (ws) { ws.close(); ws = null; }
+        account.connected = false;
+        $('connectedPanel').classList.add('hidden');
+        $('connectPanel').classList.remove('hidden');
+        $('statusBadge').className = 'badge badge-disconnected';
+        $('statusBadge').innerHTML = '<span class="badge-dot"></span>OFFLINE';
+        $('headerStatus').textContent = 'Desconectado';
+        $('headerDot').style.background = '#ff1744';
+        addLog('INFO', 'Conta desconectada.');
+    });
+
+    function updateAccountUI() {
+        $('accBalance').textContent = '$' + account.balance.toFixed(2);
+        $('accEquity').textContent = '$' + account.equity.toFixed(2);
+        $('accMargin').textContent = '$' + account.freeMargin.toFixed(2);
+        $('accPnl').textContent = (dailyPnl>=0?'+':'') + '$' + dailyPnl.toFixed(2);
+        $('accPnl').className = 'metric-value mono ' + (dailyPnl>=0?'green-text':'red-text');
+    }
+
+    // BOT CONTROL
+    $('btnStart').addEventListener('click', () => {
+        if (!account.connected) { addLog('ERROR', 'Conecte à conta MT5 primeiro.'); return; }
+        if (!account.isDemo && !confirm('⚠️ Conta REAL. Confirmar início do robô?')) return;
+        botRunning = true; updateBotUI();
+        addLog('SUCCESS', 'BOT INICIADO. A monitorizar mercado...');
+    });
+    $('btnStop').addEventListener('click', () => {
+        botRunning = false; updateBotUI();
+        addLog('WARNING', 'STOP BOT acionado. Novas entradas bloqueadas.');
+    });
+
+    function updateBotUI() {
+        $('btnStart').disabled = botRunning;
+        $('btnStop').disabled = !botRunning;
+        $('botBadge').className = 'badge ' + (botRunning ? 'badge-running' : 'badge-stopped');
+        $('botBadge').innerHTML = `<span class="badge-dot"></span>${botRunning?'RUNNING':'STOPPED'}`;
+        $('statusBadge').className = 'badge ' + (botRunning ? 'badge-running' : 'badge-connected');
+        $('statusBadge').innerHTML = `<span class="badge-dot"></span>${botRunning?'RUNNING':'CONNECTED'}`;
+    }
+
+    // CONFIG
+    function bindConfig(id, key) {
+        $(id).addEventListener('change', e => {
+            config[key] = Number(e.target.value);
+            $('maxPosDisplay').textContent = config.maxSimultaneousTrades;
+        });
+    }
+    bindConfig('cfgEntry','entryAmount');
+    bindConfig('cfgTarget','profitTarget');
+    bindConfig('cfgDailySL','dailyStopLoss');
+    bindConfig('cfgVolume','volume');
+    bindConfig('cfgMaxPos','maxSimultaneousTrades');
+    bindConfig('cfgSLPips','stopLossPips');
+    bindConfig('cfgTPPips','takeProfitPips');
+
+    // ATIVOS
+    function renderAssets() {
+        const q = ($('searchAsset').value || '').toLowerCase();
+        const filtered = assets.filter(a => a.symbol.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q));
+        $('assetsList').innerHTML = filtered.map(a => `
+            <div class="asset-row ${a.enabled?'enabled':''}">
+                <div class="flex-between">
+                    <div>
+                        <strong class="mono" style="font-size:14px;">${a.symbol}</strong>
+                        <span class="badge-cat">${a.category}</span>
+                        <div style="font-size:11px; color:var(--text-secondary); margin-top:2px;">${a.desc}</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" data-sym="${a.symbol}" ${a.enabled?'checked':''}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="mono" style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; font-size:10px; border-top:1px solid rgba(148,163,184,0.12); padding-top:8px;">
+                    <div><span style="color:var(--text-muted);">PREÇO</span><br><strong>${a.price.toFixed(a.price>100?2:5)}</strong></div>
+                    <div><span style="color:var(--text-muted);">RSI</span><br><strong style="color:var(--neon-cyan);">${a.rsi.toFixed(1)}</strong></div>
+                    <div><span style="color:var(--text-muted);">TEND.</span><br><strong style="color:${a.trend==='BULLISH'?'var(--neon-green)':a.trend==='BEARISH'?'var(--neon-red)':'var(--text-secondary)'}">${a.trend}</strong></div>
+                    <div>
+                        <span style="color:var(--text-muted);">AI SCORE</span>
+                        <strong style="color:var(--neon-amber);">${a.aiScore}</strong>
+                        <div class="progress-bar"><div class="progress-fill" style="width:${a.aiScore}%"></div></div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        $('assetsList').querySelectorAll('input[type=checkbox]').forEach(chk => {
+            chk.addEventListener('change', e => {
+                const asset = assets.find(a => a.symbol === e.target.dataset.sym);
+                if (asset) asset.enabled = e.target.checked;
+                renderAssets();
+            });
+        });
+
+        const activeCount = assets.filter(a => a.enabled).length;
+        $('activeAssetsCount').textContent = activeCount + ' ativos';
+        $('aiMonitorText').textContent = `⚡ AI Scoring — ${activeCount} ativos ativos`;
+    }
+    $('searchAsset').addEventListener('input', renderAssets);
+
+    // HISTÓRICO
+    function renderHistory() {
+        const el = $('historyList');
+        if (history.length === 0) {
+            el.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">Sem operações fechadas.</div>';
+            return;
+        }
+        el.innerHTML = history.map(h => `
+            <div class="asset-row">
+                <div class="flex-between">
+                    <div>
+                        <span style="font-size:11px; font-weight:800; color:${h.direction==='BUY'?'var(--neon-green)':'var(--neon-red)'};">${h.direction}</span>
+                        <strong class="mono" style="margin-left:6px;">${h.symbol}</strong>
+                        <span class="mono" style="font-size:10px; color:var(--text-muted);">#${h.ticket}</span>
+                        <div style="font-size:11px; color:var(--text-secondary);" class="mono">${h.entryPrice.toFixed(2)} → ${h.closePrice.toFixed(2)}</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <strong class="mono ${h.pnl>=0?'green-text':'red-text'}">${h.pnl>=0?'+':''}$${h.pnl.toFixed(2)}</strong>
+                        <div style="font-size:10px; color:var(--text-muted);">FECHADA</div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // TICKS DE MERCADO
+    setInterval(() => {
+        tickCount++;
+        $('tickCounter').textContent = 'TICK #' + tickCount;
+        $('pingText').textContent = (10 + Math.floor(Math.random()*8)) + 'ms';
+
+        const val = 32 + Math.sin(tickCount * 0.4) * 14 + (Math.random() - 0.5) * 6;
+        sparkPoints.push(val);
+        if (sparkPoints.length > 32) sparkPoints.shift();
+        const pts = sparkPoints.map((v, i) => `${(i / 31) * 340},${80 - v}`).join(' ');
+        $('sparkline').setAttribute('points', pts);
+        $('sparkArea').setAttribute('points', `0,80 ${pts} 340,80`);
+
+        assets.forEach(asset => {
+            const vol = asset.category === 'Crypto' ? 0.0015 : asset.category === 'Metals' ? 0.0006 : 0.0002;
+            const delta = (Math.random() - 0.48) * asset.price * vol;
+            asset.price = Math.max(0.0001, asset.price + delta);
+            asset.bid = asset.price - 0.0001;
+            asset.ask = asset.price + 0.0001;
+            asset.rsi = Math.min(95, Math.max(5, asset.rsi + (Math.random() - 0.5) * 1.5));
+            if (asset.price > asset.support + (asset.resistance - asset.support) * 0.6 && asset.rsi > 52) asset.trend = 'BULLISH';
+            else if (asset.price < asset.support + (asset.resistance - asset.support) * 0.4 && asset.rsi < 48) asset.trend = 'BEARISH';
+            else asset.trend = 'NEUTRAL';
+            asset.aiScore = Math.min(99, Math.max(20, Math.round((asset.trend==='BULLISH'?70:asset.trend==='BEARISH'?40:55) + (Math.random()-0.5)*20)));
+        });
+
+        const xau = assets.find(a => a.symbol === 'XAUUSD');
+        if (xau) $('livePriceTag').textContent = `XAUUSD ${xau.price.toFixed(2)}`;
+
+        if (positions.length > 0) {
+            let pnlDeltaTotal = 0;
+            positions = positions.filter(pos => {
+                const asset = assets.find(a => a.symbol === pos.symbol);
+                if (!asset) return false;
+                const curr = pos.direction === 'BUY' ? asset.bid : asset.ask;
+                pos.currentPrice = curr;
+                const mult = pos.symbol === 'XAUUSD' ? 100 : pos.symbol === 'BTCUSD' ? 1 : 100000;
+                const newPnl = (curr - pos.entryPrice) * (pos.direction === 'BUY' ? 1 : -1) * pos.volume * mult;
+                pnlDeltaTotal += (newPnl - pos.pnl);
+                pos.pnl = newPnl;
+                const hitSL = pos.direction === 'BUY' ? curr <= pos.sl : curr >= pos.sl;
+                const hitTP = pos.direction === 'BUY' ? curr >= pos.tp : curr <= pos.tp;
+                if (hitSL || hitTP) {
+                    addLog(hitTP?'SUCCESS':'WARNING', `#${pos.ticket} (${pos.symbol}) fechada por ${hitTP?'TAKE PROFIT':'STOP LOSS'} | PnL: $${newPnl.toFixed(2)}`);
+                    history.unshift({ ...pos, closePrice: curr, closeTime: new Date().toTimeString().split(' ')[0] });
+                    return false;
+                }
+                return true;
+            });
+            if (Math.abs(pnlDeltaTotal) > 0.001) {
+                dailyPnl += pnlDeltaTotal;
+                account.equity = account.balance + dailyPnl;
+            }
+            renderPositions();
+            updateAccountUI();
+        }
+    }, 1200);
+
+    function renderPositions() {
+        $('posCount').textContent = positions.length;
+        $('maxPosDisplay').textContent = config.maxSimultaneousTrades;
+        const el = $('positionsList');
+        if (positions.length === 0) {
+            el.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">Nenhuma operação em andamento.</div>';
+            return;
+        }
+        el.innerHTML = positions.map(p => `
+            <div class="asset-row" style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <span style="font-size:11px; font-weight:800; color:${p.direction==='BUY'?'var(--neon-green)':'var(--neon-red)'};">${p.direction}</span>
+                    <strong class="mono" style="margin-left:6px;">${p.symbol}</strong>
+                    <div style="font-size:10px; color:var(--text-muted);" class="mono">SL: ${p.sl.toFixed(2)} | TP: ${p.tp.toFixed(2)}</div>
+                </div>
+                <div style="text-align:right;">
+                    <strong class="mono ${p.pnl>=0?'green-text':'red-text'}">${p.pnl>=0?'+':''}$${p.pnl.toFixed(2)}</strong><br>
+                    <button class="btn" style="padding:3px 9px; font-size:10px; border:1px solid #475569; background:rgba(255,255,255,0.04); color:#cbd5e1; margin-top:3px;" onclick="window._closePos('${p.id}')">Fechar</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    window._closePos = function(id) {
+        const pos = positions.find(p => p.id === id);
+        if (!pos) return;
+        positions = positions.filter(p => p.id !== id);
+        history.unshift({ ...pos, closePrice: pos.currentPrice, closeTime: new Date().toTimeString().split(' ')[0] });
+        dailyPnl += pos.pnl;
+        account.equity = account.balance + dailyPnl;
+        renderPositions();
+        updateAccountUI();
+        addLog('INFO', `#${pos.ticket} (${pos.symbol}) fechada manualmente. PnL: $${pos.pnl.toFixed(2)}`);
+    };
+
+    // MOTOR DE EXECUÇÃO
+    setInterval(() => {
+        if (!botRunning || !account.connected) return;
+        if (dailyPnl <= -config.dailyStopLoss) {
+            botRunning = false; updateBotUI();
+            addLog('ERROR', `STOP LOSS DIÁRIO ATINGIDO ($${dailyPnl.toFixed(2)}). Robô parado.`);
+            return;
+        }
+        if (dailyPnl >= config.profitTarget) {
+            botRunning = false; updateBotUI();
+            addLog('SUCCESS', `META DE LUCRO ATINGIDA ($${dailyPnl.toFixed(2)}). Robô pausado.`);
+            return;
+        }
+        if (positions.length >= config.maxSimultaneousTrades) return;
+
+        const active = assets.filter(a => a.enabled);
+        for (const asset of active) {
+            if (positions.some(p => p.symbol === asset.symbol)) continue;
+            const buySig = asset.trend === 'BULLISH' && asset.aiScore >= 75 && asset.rsi < 68;
+            const sellSig = asset.trend === 'BEARISH' && asset.aiScore >= 75 && asset.rsi > 32;
+            if (buySig || sellSig) {
+                const dir = buySig ? 'BUY' : 'SELL';
+                const entry = buySig ? asset.ask : asset.bid;
+                const pip = asset.symbol === 'XAUUSD' ? 0.1 : asset.symbol === 'BTCUSD' ? 10 : 0.0001;
+                const sl = buySig ? entry - config.stopLossPips * pip : entry + config.stopLossPips * pip;
+                const tp = buySig ? entry + config.takeProfitPips * pip : entry - config.takeProfitPips * pip;
+                const ticket = Math.floor(1000000 + Math.random() * 9000000);
+                const pos = {
+                    id: 'p' + Date.now(), ticket, symbol: asset.symbol, direction: dir,
+                    entryPrice: entry, currentPrice: entry, volume: config.volume,
+                    sl, tp, pnl: 0, openTime: new Date().toTimeString().split(' ')[0]
+                };
+                if (ws && ws.readyState === 1) ws.send(JSON.stringify({ action:'OPEN_ORDER', payload: pos }));
+                positions.push(pos);
+                addLog('SUCCESS', `Ordem #${ticket}: ${dir} ${asset.symbol} @ ${entry.toFixed(2)}`);
+                renderPositions();
+                break;
+            }
+        }
+    }, 4000);
+
+    renderAssets();
+    renderPositions();
+    addLog('INFO', 'Plataforma MT5 Auto Trader inicializada.');
+})();
+</script>
+</body>
+</html>
